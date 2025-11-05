@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Web Lecture Notes — NEP Practical (Single File)</title>
+  <style>
+    /* --------------------
+       Neumorphism Light Theme + Layout
+       Single-file site with sidebar, tiles, preview & copy features
+       -------------------- */
+    :root{
+      --bg:#e9f2fb;
+      --card:#f6fbff;
+      --muted:#6b7280;
+      --accent:#3a7bd5;
+      --shadow-dark: rgba(160,176,196,0.25);
+      --shadow-light: rgba(255,255,255,0.95);
+      --radius:14px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, "Roboto Mono", monospace;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:
+      radial-gradient(900px 400px at 10% 6%, rgba(58,123,213,0.03), transparent),var(--bg);color:#102a43}
+    .wrap{max-width:1200px;margin:28px auto;padding:18px;}
+    header.site{
+      display:flex;gap:12px;align-items:center;padding:18px;border-radius:var(--radius);
+      background:linear-gradient(180deg,var(--card),#eef8ff);
+      box-shadow: 8px 8px 18px var(--shadow-dark), -8px -8px 18px var(--shadow-light);
+    }
+    header.site h1{margin:0;font-size:1.3rem}
+    header.site p{margin:0;color:var(--muted);font-size:0.92rem}
+    .controls{margin-left:auto;display:flex;gap:8px;align-items:center}
+    select#jump{padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:rgba(255,255,255,0.6)}
+    .btn{padding:8px 10px;border-radius:10px;border:none;background:#fff;color:#123;box-shadow:inset 2px 2px 6px rgba(255,255,255,0.8), 4px 6px 14px rgba(0,0,0,0.06);cursor:pointer}
+    .layout{display:grid;grid-template-columns:300px 1fr;gap:18px;margin-top:18px}
+    aside.sidebar{
+      position:sticky;top:28px;height:calc(100vh - 56px);align-self:start;padding:12px;border-radius:12px;
+      background:linear-gradient(180deg,#fbfeff,#f4fbff);box-shadow:6px 6px 18px var(--shadow-dark), -6px -6px 18px var(--shadow-light);
+      overflow:auto;
+    }
+    .sidebar h2{font-size:1rem;margin:6px 0 10px}
+    .topic-list{display:flex;flex-direction:column;gap:8px}
+    .topic-btn{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:none;background:transparent;text-align:left;cursor:pointer}
+    .topic-btn:hover{background:rgba(0,0,0,0.02)}
+    main.content{min-height:60vh}
+    .tile{margin-bottom:14px;border-radius:12px;padding:12px;background:var(--card);box-shadow: 8px 8px 20px var(--shadow-dark), -8px -8px 20px var(--shadow-light)}
+    .tile .head{display:flex;align-items:center;gap:12px}
+    .tile h3{margin:0;font-size:1.05rem}
+    .meta{color:var(--muted);font-size:0.92rem;margin-left:auto}
+    .tile p{color: #093249c9}
+    .code-row{display:grid;grid-template-columns:1fr 420px;gap:12px;margin-top:12px}
+    /* Preview box */
+    .preview{
+      border-radius:10px;overflow:hidden;border:1px solid rgba(0,0,0,0.04);height:360px;background:#fff;
+      box-shadow: inset 2px 2px 8px rgba(255,255,255,0.9);
+    }
+    iframe.preview-frame{width:100%;height:100%;border:0;background:white}
+    /* Code area */
+    .code-area{display:flex;flex-direction:column;height:360px;border-radius:10px;overflow:hidden}
+    .tabbar{display:flex;gap:6px;padding:8px;background:linear-gradient(180deg,#f7fbff,#eef7ff);border-bottom:1px solid rgba(0,0,0,0.03)}
+    .tab{padding:6px 10px;border-radius:8px;border:none;background:transparent;cursor:pointer;font-weight:600}
+    .tab.active{background:linear-gradient(180deg,#fff,#eef7ff);box-shadow:inset 2px 2px 6px rgba(255,255,255,0.9)}
+    .code-blocks{flex:1;overflow:auto;padding:10px;background:#0b1220;color:#dff1ff;font-family:var(--mono);font-size:13px;line-height:1.45}
+    pre{margin:0;white-space:pre-wrap;word-break:break-word}
+    .code-actions{display:flex;gap:8px;padding:10px;align-items:center;background:linear-gradient(180deg,#fbfeff,#f4fbff);border-top:1px solid rgba(0,0,0,0.03)}
+    .copy-btn{padding:8px 12px;border-radius:8px;border:none;background:linear-gradient(180deg,var(--accent),#2a62b2);color:#fff;font-weight:700;cursor:pointer}
+    .small-btn{padding:6px 8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:white;cursor:pointer}
+    footer{margin-top:18px;text-align:center;color:var(--muted)}
+    /* Responsive */
+    @media (max-width:980px){ .layout{grid-template-columns:1fr; } aside.sidebar{order:2;position:relative;height:auto} .code-row{grid-template-columns:1fr} .preview{height:300px} .code-area{height:300px} }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <div>
+        <h1>Web Lecture Notes — NEP Practical</h1>
+        <p>Single-file site — preview, code & copy for every topic</p>
+      </div>
+      <div class="controls">
+        <label for="jump" style="color:var(--muted);font-weight:600;margin-right:6px">Jump to</label>
+        <select id="jump" aria-label="Jump to topic">
+          <option value="">— choose topic —</option>
+        </select>
+        <button id="expandAll" class="btn">Expand all</button>
+        <button id="collapseAll" class="btn">Collapse all</button>
+      </div>
+    </header>
+
+    <div class="layout">
+      <aside class="sidebar" aria-label="Topics">
+        <h2>Topics</h2>
+        <div class="topic-list" id="topicList"></div>
+        <hr style="margin:12px 0;border:none;height:1px;background:linear-gradient(90deg,transparent,#e0eefc,transparent)">
+        <p style="color:var(--muted);font-size:0.92rem;margin:0">Tip: click a topic to preview & copy code. Use the dropdown above to quickly jump.</p>
+      </aside>
+
+      <main class="content" id="content">
+        <!-- Tiles will be injected here -->
+      </main>
+    </div>
+
+    <footer><small>Made for class practicals • Save this file and open in a browser</small></footer>
+  </div>
+
+  <script>
+  /* =========================
+     Topics data (13 items). Each item contains:
+     id, title, hours, short, html, css, js
+     We'll render dynamic tiles that show preview + code + copy.
+     ========================= */
+  const topics = [
+    {
+      id:'t1', title:'1. Basic HTML tags', hours:4,
+      short:'Simple document structure, headings, paragraph and lists.',
+      html:`<!doctype html>
+<html>
+  <head><meta charset="utf-8"><title>Basic HTML</title></head>
+  <body>
+    <h1>Heading 1</h1>
+    <p>This is a paragraph. <strong>Strong text</strong>, <em>emphasis</em>.</p>
+    <ul><li>Unordered</li><li>List</li></ul>
+    <ol><li>First</li><li>Second</li></ol>
+  </body>
+</html>`,
+      css:`/* Minimal styling (optional) */
+body{font-family:system-ui,Segoe UI,Roboto,Arial;padding:18px;background:white;color:#102a43}`,
+      js:`// No JS needed for this example`
+    },
+
+    {
+      id:'t2', title:'2. Formatting tags', hours:4,
+      short:'Bold, italic, underline, mark, subscript and superscript.',
+      html:`<p><b>Bold</b>, <i>Italic</i>, <u>Underline</u>, <mark>highlight</mark>.</p>
+<p>H<sub>2</sub>O and 10<sup>2</sup>.</p>`,
+      css:`mark{background:#fff59d;padding:0 4px;border-radius:3px}`,
+      js:'// none'
+    },
+
+    {
+      id:'t3', title:'3. Images (responsive)', hours:4,
+      short:'figure, figcaption and responsive images.',
+      html:`<figure>
+  <img src="https://via.placeholder.com/600x300.png?text=Replace+image.jpg" alt="Example" style="max-width:100%;height:auto;border-radius:6px">
+  <figcaption>Figure: replace the src with your image file</figcaption>
+</figure>`,
+      css:`img{display:block;max-width:100%;height:auto}`,
+      js:'// none'
+    },
+
+    {
+      id:'t4', title:'4. Marquee (deprecated) + CSS alternative', hours:2,
+      short:'Deprecated & modern CSS animation alternative.',
+      html:`<!-- Deprecated -->
+<marquee>Welcome to the lecture notes (marquee is deprecated)</marquee>
+
+<!-- CSS alternative -->
+<div class="ticker"><div class="ticker-inner">Modern sliding text using CSS animation</div></div>`,
+      css:`.ticker{overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-block;padding-left:100%;animation:slide 10s linear infinite}
+@keyframes slide{from{transform:translateX(0%)}to{transform:translateX(-100%)}}`,
+      js:'// none'
+    },
+
+    {
+      id:'t5', title:'5. Lists (ul, ol, dl)', hours:3,
+      short:'Unordered/ordered/nested and definition lists.',
+      html:`<ul>
+  <li>Item A</li>
+  <li>Item B
+    <ul><li>Nested 1</li></ul>
+  </li>
+</ul>
+
+<dl><dt>HTML</dt><dd>HyperText Markup Language</dd></dl>`,
+      css:`ul{padding-left:1.2rem}`,
+      js:'// none'
+    },
+
+    {
+      id:'t6', title:'6. Anchors (internal & external)', hours:4,
+      short:'href, target, rel and internal anchor links.',
+      html:`<p><a href="https://example.com" target="_blank" rel="noopener">External Link</a></p>
+<p><a href="#t7">Jump to Timetable (internal link)</a></p>`,
+      css:`a{color:#1155cc;text-decoration:underline}`,
+      js:'// none'
+    },
+
+    {
+      id:'t7', title:'7. College Timetable (table)', hours:6,
+      short:'Table with header, body and simple styling.',
+      html:`<table class="timetable">
+  <thead><tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr></thead>
+  <tbody>
+    <tr><td>09:00-10:00</td><td>Maths</td><td>Physics</td><td>Maths</td><td>CS</td><td>Lab</td></tr>
+    <tr><td>10:00-11:00</td><td>English</td><td>CS</td><td>Physics</td><td>English</td><td>Sports</td></tr>
+  </tbody>
+</table>`,
+      css:`.timetable{width:100%;border-collapse:collapse}
+.timetable th,.timetable td{padding:8px;border:1px solid #e6e6e6;text-align:center}
+.timetable thead th{background:#f0f4f7}`,
+      js:'// none'
+    },
+
+    {
+      id:'t8', title:'8. Audio & Video', hours:4,
+      short:'Native audio & video tags and YouTube embed.',
+      html:`<audio controls>
+  <source src="" type="audio/mpeg">Your browser does not support audio.
+</audio>
+
+<video controls width="640">
+  <source src="" type="video/mp4">Your browser does not support video.
+</video>
+
+<!-- YouTube embed -->
+<iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="YouTube video" frameborder="0" allowfullscreen></iframe>`,
+      css:`audio,video,iframe{max-width:100%;display:block;margin:8px 0}`,
+      js:'// none'
+    },
+
+    {
+      id:'t9', title:'9. Frames / Frameset (legacy) + iframe alternative', hours:3,
+      short:'Frameset obsolete — use iframe layout or CSS grid.',
+      html:`<!-- iframe alternative -->
+<div style="display:flex;gap:8px">
+  <iframe src="about:blank" style="width:30%;height:200px;border:1px solid #ddd">Left</iframe>
+  <iframe src="about:blank" style="width:70%;height:200px;border:1px solid #ddd">Right</iframe>
+</div>`,
+      css:`/* use postMessage for cross-frame communication if needed */`,
+      js:`// none (postMessage is advanced topic)`
+    },
+
+    {
+      id:'t10', title:'10. College Admission Form', hours:8,
+      short:'Form structure with client-side validation (demo).',
+      html:`<form id="admissionForm">
+  <label>Full Name:<input type="text" name="name" required></label><br>
+  <label>Email:<input type="email" name="email" required></label><br>
+  <label>Phone:<input type="tel" name="phone" pattern="[0-9]{10}" placeholder="10 digits"></label><br>
+  <label>Course:
+    <select name="course" required><option value="">Choose</option><option>BCA</option><option>BSc</option></select>
+  </label><br>
+  <button type="submit">Submit</button>
+</form>`,
+      css:`form{max-width:520px;padding:8px;background:#fff;border-radius:8px}
+form label{display:block;margin:6px 0}`,
+      js:`document.getElementById('admissionForm')?.addEventListener('submit', function(e){
+  e.preventDefault();
+  alert('Form submitted (demo). Implement server-side storage to save data.');
+});`
+    },
+
+    {
+      id:'t11', title:'11. Inline & Internal CSS', hours:4,
+      short:'Inline style and an internal <style> block example.',
+      html:`<!-- Inline -->
+<h1 style="color:teal">Inline Styled Heading</h1>
+
+<!-- Internal -->
+<style>.box{padding:12px;border:1px solid #ddd;border-radius:8px}</style>
+<div class="box">Internal CSS example</div>`,
+      css:'/ * move internal styles to external file for production * /',
+      js:'// none'
+    },
+
+    {
+      id:'t12', title:'12. External CSS', hours:6,
+      short:'How to link external CSS and an example ruleset.',
+      html:`<!-- Put this into the <head> of your page -->
+<link rel="stylesheet" href="styles.css">`,
+      css:`/* styles.css example */
+body{margin:0;font-family:system-ui,Segoe UI,Roboto}
+.site-header{padding:20px;background:#004466;color:white}`,
+      js:'// none'
+    },
+
+    {
+      id:'t13', title:'13. Background color using CSS', hours:4,
+      short:'Set body background color and card styles.',
+      html:`<div style="padding:18px;border-radius:10px;background:white">
+  <h2>Card on colored background</h2>
+  <p>Body background is set with CSS</p>
+</div>`,
+      css:`body{background-color:#f0f4f7}`,
+      js:'// none'
+    }
+  ];
+
+  /* ================
+     Render sidebar + tiles
+     ================ */
+  const topicList = document.getElementById('topicList');
+  const content = document.getElementById('content');
+  const jump = document.getElementById('jump');
+
+  topics.forEach((t, i) => {
+    // Sidebar button
+    const btn = document.createElement('button');
+    btn.className = 'topic-btn';
+    btn.innerHTML = `<span style="font-weight:700">${t.title}</span><small style="color:var(--muted)">${t.hours}h</small>`;
+    btn.addEventListener('click', () => scrollToTopic(t.id));
+    topicList.appendChild(btn);
+
+    // Populate jump select
+    const op = document.createElement('option');
+    op.value = t.id;
+    op.textContent = t.title;
+    jump.appendChild(op);
+
+    // Main tile
+    const tile = document.createElement('section');
+    tile.className = 'tile';
+    tile.id = t.id;
+    tile.innerHTML = `
+      <div class="head">
+        <h3>${t.title}</h3>
+        <div class="meta">${t.hours} hrs</div>
+      </div>
+      <p style="margin-top:8px;color:var(--muted)">${t.short}</p>
+
+      <div class="code-row">
+        <div class="preview" aria-live="polite"><iframe class="preview-frame" sandbox="allow-same-origin allow-scripts"></iframe></div>
+
+        <div class="code-area">
+          <div class="tabbar">
+            <button class="tab active" data-lang="preview">Preview</button>
+            <button class="tab" data-lang="html">HTML</button>
+            <button class="tab" data-lang="css">CSS</button>
+            <button class="tab" data-lang="js">JS</button>
+            <div style="margin-left:auto;display:flex;gap:6px">
+              <button class="small-btn" data-action="open-new">Open in new tab</button>
+            </div>
+          </div>
+          <div class="code-blocks">
+            <pre data-lang="preview" class="block active"></pre>
+            <pre data-lang="html" class="block" style="display:none"></pre>
+            <pre data-lang="css" class="block" style="display:none"></pre>
+            <pre data-lang="js" class="block" style="display:none"></pre>
+          </div>
+          <div class="code-actions">
+            <button class="copy-btn" data-copy="html">Copy HTML</button>
+            <button class="copy-btn" data-copy="css">Copy CSS</button>
+            <button class="copy-btn" data-copy="js">Copy JS</button>
+          </div>
+        </div>
+      </div>
+    `;
+    content.appendChild(tile);
+  });
+
+  // Utility: build iframe srcdoc combining html + css + js
+  function buildSrcDoc(html, css, js){
+    const safeCss = css ? `<style>${css}</style>` : '';
+    const safeJs = js ? `<script>${js}<\/script>` : '';
+    // If html already contains full doc (<!doctype html> or <html>), use it as-is and append CSS/JS inside head/body respectively.
+    const low = html.trim().toLowerCase();
+    if(low.startsWith('<!doctype') || low.startsWith('<html') ){
+      // Insert css before </head> (if exists) else before </body>
+      let doc = html;
+      if(doc.includes('</head>')){
+        doc = doc.replace('</head>', safeCss + '</head>');
+      } else {
+        doc = doc.replace('</html>','<head>'+safeCss+'</head></html>');
+      }
+      // Insert js before </body>
+      if(doc.includes('</body>')){
+        doc = doc.replace('</body>', safeJs + '</body>');
+      } else {
+        doc = doc.replace('</html>', safeJs + '</html>');
+      }
+      return doc;
+    } else {
+      // Wrap snippet into full HTML
+      return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${safeCss}</head><body>${html}${safeJs}</body></html>`;
+    }
+  }
+
+  // Initialize tiles: set preview iframe and code blocks
+  document.querySelectorAll('.tile').forEach(tile => {
+    const id = tile.id;
+    const t = topics.find(x => x.id === id);
+    const iframe = tile.querySelector('iframe.preview-frame');
+    const blockPreview = tile.querySelector('pre[data-lang="preview"]');
+    const blockHtml = tile.querySelector('pre[data-lang="html"]');
+    const blockCss = tile.querySelector('pre[data-lang="css"]');
+    const blockJs = tile.querySelector('pre[data-lang="js"]');
+    const openNewBtn = tile.querySelector('[data-action="open-new"]');
+
+    const srcdoc = buildSrcDoc(t.html, t.css, t.js);
+    iframe.srcdoc = srcdoc;
+    // For preview block we show a short description + code summary
+    blockPreview.textContent = 'Live preview is shown on the left. Scroll that area to interact.\n\n' + '--- Embedded source (display-only) ---\n' + srcdoc;
+    blockHtml.textContent = t.html;
+    blockCss.textContent = t.css;
+    blockJs.textContent = t.js;
+
+    openNewBtn.addEventListener('click', () => {
+      const w = window.open();
+      w.document.open();
+      w.document.write(srcdoc);
+      w.document.close();
+    });
+  });
+
+  // Tab switching per tile (event delegation)
+  document.addEventListener('click', (e) => {
+    const tab = e.target.closest('.tab');
+    if(tab){
+      const area = tab.closest('.code-area');
+      const lang = tab.dataset.lang;
+      area.querySelectorAll('.tab').forEach(t=> t.classList.toggle('active', t === tab));
+      area.querySelectorAll('.block').forEach(b => {
+        if(b.dataset.lang === lang) { b.style.display = 'block'; b.classList.add('active') }
+        else { b.style.display = 'none'; b.classList.remove('active') }
+      });
+      // If switched to preview, ensure iframe is visible (it always is)
+      return;
+    }
+
+    // Copy buttons
+    const cbtn = e.target.closest('.copy-btn');
+    if(cbtn){
+      const tile = cbtn.closest('.tile');
+      const id = tile.id;
+      const t = topics.find(x => x.id === id);
+      const which = cbtn.dataset.copy;
+      let text = '';
+      if(which === 'html') text = t.html;
+      if(which === 'css') text = t.css;
+      if(which === 'js') text = t.js;
+      if(!text) {
+        // nothing to copy
+        navigator.clipboard?.writeText('')?.then(()=>showTemp(cbtn,'Copied ✓')) ;
+        return;
+      }
+      copyText(text).then(()=> showTemp(cbtn,'Copied ✓')).catch(()=> alert('Copy failed — select and copy manually.'));
+    }
+  });
+
+  // Copy helper with fallback
+  function copyText(text){
+    if(navigator.clipboard && window.isSecureContext){
+      return navigator.clipboard.writeText(text);
+    } else {
+      return new Promise((res, rej) => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy'); document.body.removeChild(ta); res();
+        } catch(e){ document.body.removeChild(ta); rej(e); }
+      });
+    }
+  }
+
+  // Small temporary feedback for copy button
+  function showTemp(btn, msg){
+    const orig = btn.textContent;
+    btn.textContent = msg;
+    setTimeout(()=> btn.textContent = orig, 1400);
+  }
+
+  // Jump select behavior
+  jump.addEventListener('change', function(){
+    const val = this.value;
+    if(!val) return;
+    const el = document.getElementById(val);
+    if(el){
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+      // highlight briefly
+      el.style.transition = 'box-shadow 0.3s ease';
+      el.style.boxShadow = '0 6px 18px rgba(58,123,213,0.12)';
+      setTimeout(()=> el.style.boxShadow = '', 1600);
+    }
+    this.value = '';
+  });
+
+  // Expand / Collapse All
+  document.getElementById('expandAll').addEventListener('click', () => {
+    // expand simply scroll first tile into view and open each preview tab
+    document.querySelectorAll('.tile').forEach(t => t.style.display = 'block');
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+  document.getElementById('collapseAll').addEventListener('click', () => {
+    // collapse is n/a since we show tiles stacked; just scroll to top
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // Sidebar buttons scroll
+  function scrollToTopic(id){
+    const el = document.getElementById(id);
+    if(el){
+      el.scrollIntoView({behavior:'smooth', block:'center'});
+      el.style.transition = 'box-shadow 0.3s ease';
+      el.style.boxShadow = '0 6px 18px rgba(58,123,213,0.12)';
+      setTimeout(()=> el.style.boxShadow = '', 1600);
+    }
+  }
+
+  // Accessibility: allow Enter on sidebar buttons
+  document.querySelectorAll('.topic-btn').forEach(b => b.setAttribute('tabindex',0));
+
+  // Done
+  </script>
+</body>
+</html>
